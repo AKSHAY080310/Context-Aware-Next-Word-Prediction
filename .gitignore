@@ -21,3 +21,5 @@ datasets/raw_tokens/
 
 # IDE files
 .vscode/
+# Test cache
+.pytest_cache/

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import pickle
 from pathlib import Path
 from threading import Lock
@@ -11,8 +12,6 @@ import numpy as np
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras.models import load_model
-import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -117,12 +116,14 @@ MODEL_CONFIG = {
     "gpt2": {
         "label": "GPT-2",
         "hf_name": "gpt2",
+        "context_size": 1024,
         "kind": "huggingface",
     },
 
     "distilgpt2": {
         "label": "DistilGPT-2",
         "hf_name": "distilgpt2",
+        "context_size": 1024,
         "kind": "huggingface",
     },
 }
@@ -264,28 +265,39 @@ class ModelManager:
 
         result = {}
 
+        hf_installed = all(
+            importlib.util.find_spec(name) is not None
+            for name in ("torch", "transformers")
+        )
+
         for key, cfg in MODEL_CONFIG.items():
+
+            reason = None
 
             if cfg["kind"] == "keras":
 
-                required = [
-                    MODEL_DIR / cfg[k]
-                    for k in (
-                        "model_file",
-                        "word_to_id",
-                        "id_to_word"
-                    )
+                missing = [
+                    cfg[k]
+                    for k in ("model_file", "word_to_id", "id_to_word")
+                    if not (MODEL_DIR / cfg[k]).is_file()
                 ]
 
-                available = all(
-                    path.is_file()
-                    for path in required
-                )
+                available = not missing
+
+                if missing:
+                    reason = "Missing in backend/models: " + ", ".join(missing)
 
             else:
 
-                # Hugging Face weights download on first use.
-                available = True
+                # Weights download from Hugging Face on first use,
+                # but only if torch and transformers are installed.
+                available = hf_installed
+
+                if not hf_installed:
+                    reason = (
+                        "Install requirements-ai.txt "
+                        "(torch + transformers) to enable this model."
+                    )
 
             result[key] = {
                 "label": cfg["label"],
@@ -293,108 +305,10 @@ class ModelManager:
                 "loaded": key in self._loaded,
                 "context_size": cfg.get("context_size"),
                 "kind": cfg["kind"],
+                "reason": reason,
             }
 
         return result
-    
-# ============================================================
-# HUGGING FACE MODEL CONFIGURATION
-# ============================================================
-
-HF_MODEL_CONFIG = {
-    "gpt2": {
-        "model_name": "openai-community/gpt2",
-        "display_name": "GPT-2"
-    },
-
-    "distilgpt2": {
-        "model_name": "distilbert/distilgpt2",
-        "display_name": "DistilGPT-2"
-    }
-}
-
-
-# Cache for loaded Hugging Face models
-hf_models = {}
-
-
-# ============================================================
-# LOAD HUGGING FACE MODEL
-# ============================================================
-
-def load_hf_model(model_key):
-
-    if model_key not in HF_MODEL_CONFIG:
-        raise ValueError(
-            f"Unknown Hugging Face model: {model_key}"
-        )
-
-    # Return cached model if already loaded
-    if model_key in hf_models:
-        return hf_models[model_key]
-
-    model_name = HF_MODEL_CONFIG[model_key]["model_name"]
-
-    print(f"\nLoading {model_name}...")
-
-    # Load tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-    # Load pretrained causal language model
-    model = AutoModelForCausalLM.from_pretrained(model_name)
-
-    # Select device
-    device = torch.device(
-        "cuda" if torch.cuda.is_available() else "cpu"
-    )
-
-    # Move model to selected device
-    model.to(device)
-
-    # Set evaluation mode
-    model.eval()
-
-    # Store model and tokenizer
-    hf_models[model_key] = {
-        "tokenizer": tokenizer,
-        "model": model,
-        "device": device,
-        "display_name": HF_MODEL_CONFIG[model_key]["display_name"]
-    }
-
-    print(f"{model_name} loaded successfully on {device}")
-
-    return hf_models[model_key]
-
-
-# ============================================================
-# LOAD ALL HUGGING FACE MODELS
-# ============================================================
-
-def load_all_hf_models():
-
-    loaded_models = {}
-
-    for model_key in HF_MODEL_CONFIG:
-
-        loaded_models[model_key] = load_hf_model(model_key)
-
-    return loaded_models
-
-
-# ============================================================
-# GET AVAILABLE HUGGING FACE MODELS
-# ============================================================
-
-def get_hf_model_list():
-
-    return [
-        {
-            "key": model_key,
-            "name": config["display_name"]
-        }
-        for model_key, config in HF_MODEL_CONFIG.items()
-    ]    
 
 
 model_manager = ModelManager()

@@ -1,6 +1,6 @@
-
 from flask import Blueprint, jsonify, request
 
+from backend.services.metrics import load_metrics
 from backend.services.model_manager import model_manager
 from backend.services.prediction_service import predict
 
@@ -14,9 +14,8 @@ def health():
     return jsonify({
         "status": "healthy",
         "models": models,
-        "model_files_available": (
-            models["lstm"]["available"]
-            or models["transformer"]["available"]
+        "model_files_available": any(
+            info["available"] for info in models.values()
         ),
     })
 
@@ -28,6 +27,11 @@ def models():
     })
 
 
+@prediction_bp.get("/metrics")
+def metrics():
+    return jsonify(load_metrics())
+
+
 @prediction_bp.post("/predict")
 def predict_route():
     data = request.get_json(silent=True) or {}
@@ -35,6 +39,7 @@ def predict_route():
     text = data.get("text", "")
     model_key = data.get("model", "lstm")
     top_k = data.get("top_k", 5)
+    words_only = data.get("words_only", True)
 
     try:
         if not isinstance(model_key, str):
@@ -43,7 +48,8 @@ def predict_route():
         result = predict(
             text=text,
             model_key=model_key,
-            top_k=top_k
+            top_k=top_k,
+            words_only=words_only
         )
 
         return jsonify(result), 200

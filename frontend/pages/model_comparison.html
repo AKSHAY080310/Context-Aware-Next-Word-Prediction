@@ -1,81 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Model Lab | ContextAI</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/extras.css">
 </head>
 
 <body>
 
     <nav class="navbar">
-
-        <a href="/" class="logo">
-            Context<span>AI</span>
-        </a>
+        <a href="/" class="logo">Context<span>AI</span></a>
 
         <div class="nav-links">
             <a href="/">Home</a>
             <a href="/workspace">Workspace</a>
-            <a href="/comparison" class="active-link">
-                Model Lab
-            </a>
+            <a href="/comparison" class="active-link">Model Lab</a>
             <a href="/explanation">How It Works</a>
         </div>
 
-        <span class="model-indicator">
-            4 MODEL OPTIONS
-        </span>
-
+        <span class="model-indicator">4 models</span>
     </nav>
 
     <main class="content-container">
 
-        <span class="eyebrow">
-            EXPERIMENT ANALYSIS
-        </span>
-
-        <h1>Model Laboratory</h1>
+        <h1>Model Lab</h1>
 
         <p class="page-description">
-            Compare the reported evaluation results
-            of LSTM V3 and Transformer V2.
-            GPT-2 and DistilGPT-2 results will appear
-            after evaluation.
+            Evaluation results for the two custom models and the two pretrained
+            GPT-2 models. Read the note below before comparing any two rows.
         </p>
 
+        <div class="notice" id="comparabilityNote" role="note">
+            Loading evaluation notes…
+        </div>
+
         <div class="model-controls">
-
-            <label for="metricModelSelect">
-                Summary model
-            </label>
-
+            <label for="metricModelSelect">Summary model</label>
             <select id="metricModelSelect">
-
-                <option value="lstm">
-                    LSTM V3
-                </option>
-
-                <option value="transformer" selected>
-                    Transformer V2
-                </option>
-
-                <option value="gpt2">
-                    GPT-2
-                </option>
-
-                <option value="distilgpt2">
-                    DistilGPT-2
-                </option>
-
+                <option value="lstm">LSTM V3</option>
+                <option value="transformer" selected>Transformer V2</option>
+                <option value="gpt2">GPT-2</option>
+                <option value="distilgpt2">DistilGPT-2</option>
             </select>
-
         </div>
 
         <section class="metrics-grid">
@@ -83,70 +54,119 @@
             <div class="metric-card">
                 <span>TEST LOSS</span>
                 <h2 id="metricLoss">—</h2>
-                <p class="selected-model-name">
-                    Transformer V2
-                </p>
+                <p class="selected-model-name"></p>
+            </div>
+
+            <div class="metric-card">
+                <span>PERPLEXITY</span>
+                <h2 id="metricPerplexity">—</h2>
+                <p class="selected-model-name"></p>
             </div>
 
             <div class="metric-card">
                 <span>TOP-1 ACCURACY</span>
                 <h2 id="metricTop1">—</h2>
-                <p class="selected-model-name">
-                    Transformer V2
-                </p>
+                <p class="selected-model-name"></p>
             </div>
 
             <div class="metric-card">
                 <span>TOP-5 ACCURACY</span>
                 <h2 id="metricTop5">—</h2>
-                <p class="selected-model-name">
-                    Transformer V2
-                </p>
-            </div>
-
-            <div class="metric-card">
-                <span>TOP-10 ACCURACY</span>
-                <h2 id="metricTop10">—</h2>
-                <p class="selected-model-name">
-                    Transformer V2
-                </p>
+                <p class="selected-model-name"></p>
             </div>
 
         </section>
 
         <section class="table-section">
 
-            <h2>Experiment comparison</h2>
+            <h2>All four models</h2>
 
             <div class="table-wrapper">
-
-                <table>
-
+                <table class="lab-table">
                     <thead>
                         <tr>
                             <th>Model</th>
-                            <th>Test Loss</th>
-                            <th>Top-1</th>
-                            <th>Top-5</th>
-                            <th>Top-10</th>
+                            <th>Predicts</th>
+                            <th class="num">Vocabulary</th>
+                            <th class="num">Context</th>
+                            <th class="num">Test loss</th>
+                            <th class="num">Perplexity</th>
+                            <th class="num">Top-1</th>
+                            <th class="num">Top-5</th>
+                            <th class="num">Top-10</th>
                         </tr>
                     </thead>
-
-                    <tbody id="comparisonBody">
-                    </tbody>
-
+                    <tbody id="comparisonBody"></tbody>
                 </table>
-
             </div>
 
-           <p class="table-note">
-                Evaluation results for LSTM V3, Transformer V2,
-                GPT-2 and DistilGPT-2. GPT-family metrics use
-                first-continuation-token evaluation, whereas
-                the custom models use word-level predictions.
-                These results are not strictly comparable
-                until evaluated using a common protocol.
+            <p class="table-note">
+                Perplexity is exp(test loss) and is measured per word for the
+                custom models and per subword token for GPT-2, so the units differ.
             </p>
+
+        </section>
+
+        <section class="table-section">
+
+            <h2>LSTM tuning log</h2>
+
+            <div class="table-wrapper">
+                <table class="lab-table">
+                    <thead>
+                        <tr>
+                            <th>Run</th>
+                            <th class="num">Test loss</th>
+                            <th class="num">Perplexity</th>
+                            <th class="num">Top-1</th>
+                            <th class="num">Top-5</th>
+                            <th class="num">Top-10</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lstmBody"></tbody>
+                </table>
+            </div>
+
+            <p class="table-note" id="lstmNote"></p>
+
+        </section>
+
+        <section class="info-section">
+
+            <h2>What a fair comparison needs</h2>
+
+            <div class="info-grid">
+
+                <div>
+                    <h3>One tokenizer</h3>
+                    <p>
+                        Score every model on the same words, so a model that
+                        sees whole words is not compared with one that sees pieces.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>Explicit unknown words</h3>
+                    <p>
+                        Report how often the target is &lt;UNK&gt; for each
+                        vocabulary, or leave those targets out for all models.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>Same context policy</h3>
+                    <p>
+                        State whether each model gets its native window or all get
+                        the same last N words.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>Status</h3>
+                    <p class="pending">Not run yet. Today's table shows each model's own protocol.</p>
+                </div>
+
+            </div>
 
         </section>
 
@@ -157,38 +177,26 @@
             <div class="info-grid">
 
                 <div>
-                    <h3>Top-1 Accuracy</h3>
+                    <h3>Top-k accuracy</h3>
                     <p>
-                        Correct next word is the
-                        highest-ranked prediction.
+                        How often the true next word is among the model's k
+                        highest-ranked guesses.
                     </p>
                 </div>
 
                 <div>
-                    <h3>Top-5 Accuracy</h3>
+                    <h3>Test loss</h3>
                     <p>
-                        Correct next word appears
-                        among the five highest-ranked
-                        predictions.
+                        Average cross-entropy on held-out text: how little probability
+                        the model gave the true next word. Lower is better.
                     </p>
                 </div>
 
                 <div>
-                    <h3>Top-10 Accuracy</h3>
+                    <h3>Perplexity</h3>
                     <p>
-                        Correct next word appears
-                        among the ten highest-ranked
-                        predictions.
-                    </p>
-                </div>
-
-                <div>
-                    <h3>Test Loss</h3>
-                    <p>
-                        Average prediction loss;
-                        lower is generally better.
-                        Compare values only when
-                        evaluation methods are aligned.
+                        exp(test loss). Roughly the number of equally likely words the
+                        model is torn between at each step.
                     </p>
                 </div>
 
@@ -198,10 +206,9 @@
 
     </main>
 
-    <footer>
-        ContextAI · Model Laboratory
-    </footer>
+    <footer>ContextAI · Model Lab</footer>
 
+    <script src="/js/api.js"></script>
     <script src="/js/model_comparison.js"></script>
 
 </body>

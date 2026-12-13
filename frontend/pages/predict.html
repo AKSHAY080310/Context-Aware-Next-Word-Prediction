@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Writing Workspace | ContextAI</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/extras.css">
+</head>
+
+<body data-initial-model="{{ initial_model }}">
+
+    <nav class="navbar">
+        <a href="/" class="logo">Context<span>AI</span></a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/workspace" class="active-link">Workspace</a>
+            <a href="/comparison">Model Lab</a>
+            <a href="/explanation">How It Works</a>
+        </div>
+
+        <span class="model-indicator" id="navModel">Custom LSTM</span>
+    </nav>
+
+    <main class="workspace-container">
+
+        <div class="workspace-heading">
+            <div>
+                <h1>Writing Workspace</h1>
+                <p>
+                    Type a sentence and see which words the selected model
+                    expects next, and how sure it is.
+                </p>
+            </div>
+
+            <div class="model-status">
+                <span class="status-dot">●</span>
+                <span id="apiStatus">Checking API…</span>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+
+            <section class="editor-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Your writing</h2>
+                        <p>Predictions update as you type.</p>
+                    </div>
+
+                    <button id="clearButton" class="text-button" type="button">
+                        Clear
+                    </button>
+                </div>
+
+                <div class="model-controls">
+
+                    <label for="modelSelect">Model</label>
+                    <select id="modelSelect">
+                        <option value="lstm">Custom LSTM</option>
+                        <option value="transformer">Custom Transformer V2</option>
+                        <option value="gpt2">GPT-2 (Hugging Face)</option>
+                        <option value="distilgpt2">DistilGPT-2 (Hugging Face)</option>
+                    </select>
+
+                    <label for="topKSelect">Suggestions</label>
+                    <select id="topKSelect">
+                        <option value="1">Top 1</option>
+                        <option value="3">Top 3</option>
+                        <option value="5" selected>Top 5</option>
+                        <option value="10">Top 10</option>
+                    </select>
+
+                    <label class="check" for="wordsOnly">
+                        <input type="checkbox" id="wordsOnly" checked>
+                        Hide punctuation
+                    </label>
+
+                </div>
+
+                <label class="visually-hidden" for="textInput">Text to continue</label>
+                <textarea
+                    id="textInput"
+                    placeholder="Start writing here… for example: The future of artificial intelligence is"
+                    spellcheck="false"
+                ></textarea>
+
+                <div class="editor-footer">
+                    <span id="wordCount">0 words</span>
+                    <span id="contextCount">Context: 0 tokens</span>
+                </div>
+
+                <div class="suggestion-heading">
+                    <h3 id="suggestionTitle">Next-word suggestions</h3>
+                </div>
+
+                <div id="suggestionList" class="suggestion-list" aria-live="polite">
+                    <div class="empty-state">Start typing to receive predictions.</div>
+                </div>
+
+                <div class="suggestion-meta" id="suggestionMeta" hidden></div>
+
+                <p id="predictionStatus" class="prediction-status">Waiting for input.</p>
+
+                <p id="modelNote" class="model-note"></p>
+
+            </section>
+
+            <aside class="insight-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Model insights</h2>
+                        <p>What the selected model is working with.</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">ACTIVE MODEL</span>
+                    <h3 id="activeModel">Custom LSTM</h3>
+                    <p id="modelDescription">Custom-trained next-word model</p>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">CONTEXT WINDOW</span>
+                    <h3 id="contextWindow">10 tokens</h3>
+                    <p>Only the most recent tokens are passed to the model.</p>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">WHAT THE MODEL SEES</span>
+
+                    <div id="tokenDisplay" class="token-display">No tokens yet.</div>
+
+                    <div class="legend" id="tokenLegend" hidden>
+                        <span class="l-tok">word</span>
+                        <span class="l-pad">padding</span>
+                        <span class="l-unk">not in vocabulary</span>
+                    </div>
+
+                    <div class="callout" id="contextWarning" hidden></div>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">MODEL AVAILABILITY</span>
+                    <ul id="modelAvailability" class="model-state">
+                        <li>Checking backend…</li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/predict.js"></script>
+
+</body>
+</html>

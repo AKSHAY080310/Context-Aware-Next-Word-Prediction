@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Choose a model | ContextAI</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/extras.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">Context<span>AI</span></a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/workspace" class="active-link">Workspace</a>
+            <a href="/comparison">Model Lab</a>
+            <a href="/explanation">How It Works</a>
+        </div>
+
+        <span class="model-indicator">4 models</span>
+    </nav>
+
+    <main class="content-container">
+
+        <h1>Choose a model</h1>
+
+        <p class="page-description">
+            Every model reads your text and ranks what could come next.
+            They differ in how they split text into pieces, how much context
+            they read, and how they were trained.
+        </p>
+
+        <div class="model-choice-grid" id="modelGrid">
+
+            <a class="model-choice-card" href="/workspace/lstm" data-model="lstm">
+                <span class="eyebrow">Recurrent network</span>
+                <h2>LSTM V3</h2>
+                <p>Custom word-level LSTM trained on WikiText-2 with a 10-word context window.</p>
+                <dl class="model-facts">
+                    <div><dt>Predicts</dt><dd>words</dd></div>
+                    <div><dt>Vocabulary</dt><dd data-fact="vocab">—</dd></div>
+                    <div><dt>Context</dt><dd data-fact="context">—</dd></div>
+                </dl>
+                <span class="model-reason" data-reason></span>
+                <span class="model-choice-action">Open workspace</span>
+            </a>
+
+            <a class="model-choice-card" href="/workspace/transformer" data-model="transformer">
+                <span class="eyebrow">Self-attention</span>
+                <h2>Transformer V2</h2>
+                <p>Custom word-level Transformer with tied embeddings and a 32-word context window.</p>
+                <dl class="model-facts">
+                    <div><dt>Predicts</dt><dd>words</dd></div>
+                    <div><dt>Vocabulary</dt><dd data-fact="vocab">—</dd></div>
+                    <div><dt>Context</dt><dd data-fact="context">—</dd></div>
+                </dl>
+                <span class="model-reason" data-reason></span>
+                <span class="model-choice-action">Open workspace</span>
+            </a>
+
+            <a class="model-choice-card" href="/workspace/gpt2" data-model="gpt2">
+                <span class="eyebrow">Pretrained</span>
+                <h2>GPT-2</h2>
+                <p>Hugging Face causal language model. Predicts subword tokens, not always whole words.</p>
+                <dl class="model-facts">
+                    <div><dt>Predicts</dt><dd>subwords</dd></div>
+                    <div><dt>Vocabulary</dt><dd data-fact="vocab">—</dd></div>
+                    <div><dt>Context</dt><dd data-fact="context">—</dd></div>
+                </dl>
+                <span class="model-reason" data-reason></span>
+                <span class="model-choice-action">Open workspace</span>
+            </a>
+
+            <a class="model-choice-card" href="/workspace/distilgpt2" data-model="distilgpt2">
+                <span class="eyebrow">Pretrained, compact</span>
+                <h2>DistilGPT-2</h2>
+                <p>A smaller, distilled GPT-2 that trades some accuracy for speed.</p>
+                <dl class="model-facts">
+                    <div><dt>Predicts</dt><dd>subwords</dd></div>
+                    <div><dt>Vocabulary</dt><dd data-fact="vocab">—</dd></div>
+                    <div><dt>Context</dt><dd data-fact="context">—</dd></div>
+                </dl>
+                <span class="model-reason" data-reason></span>
+                <span class="model-choice-action">Open workspace</span>
+            </a>
+
+        </div>
+
+        <p class="table-note">
+            The custom models need their weight files in backend/models
+            (see the README). GPT-2 and DistilGPT-2 need the optional
+            packages in requirements-ai.txt and download on first use.
+        </p>
+
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script>
+        (async function () {
+
+            const cards = document.querySelectorAll("[data-model]");
+
+            try {
+
+                const [{ models }, metrics] = await Promise.all([
+                    getModels(),
+                    getMetrics().catch(() => null)
+                ]);
+
+                cards.forEach(card => {
+
+                    const key = card.dataset.model;
+                    const info = models[key];
+                    const stats = metrics && metrics.models[key];
+
+                    if (stats) {
+                        card.querySelector('[data-fact="vocab"]').textContent =
+                            stats.vocab_size.toLocaleString("en-US");
+                        card.querySelector('[data-fact="context"]').textContent =
+                            `${stats.context.toLocaleString("en-US")}`;
+                    }
+
+                    if (info && !info.available) {
+                        card.classList.add("is-disabled");
+                        card.setAttribute("aria-disabled", "true");
+                        card.tabIndex = -1;
+                        card.querySelector("[data-reason]").textContent = info.reason || "Unavailable";
+                    }
+                });
+
+            } catch (error) {
+
+                // Backend not reachable: leave the cards as plain links.
+            }
+
+        })();
+    </script>
+
+</body>
+</html>

@@ -8,6 +8,7 @@
     <title>How It Works | ContextAI</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/extras.css">
 </head>
 
 <body>
@@ -25,7 +26,7 @@
             <a href="/explanation" class="active-link">How It Works</a>
         </div>
 
-        <span class="model-indicator">LSTM V3</span>
+        <span class="model-indicator">4 models</span>
 
     </nav>
 
@@ -37,8 +38,8 @@
         <h1>How does prediction work?</h1>
 
         <p class="page-description">
-            A look at how written text is transformed into numerical
-            representations and processed by the LSTM model.
+            A look at how written text is turned into numbers and
+            processed, using the custom LSTM as the worked example.
         </p>
 
 
@@ -164,6 +165,52 @@
                 <div>
                     <h3>Optimizer</h3>
                     <p>Adam</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="info-section">
+
+            <h2>How the other models differ</h2>
+
+            <div class="info-grid">
+
+                <div>
+                    <h3>Transformer V2</h3>
+                    <p>
+                        Uses self-attention over a 32-word window instead of a
+                        recurrent state, with a 25,000-word vocabulary and an output
+                        layer that reuses the embedding matrix.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>GPT-2 and DistilGPT-2</h3>
+                    <p>
+                        Pretrained on large web text. They split text into subword
+                        tokens, so a suggestion can be part of a word.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>Unknown words</h3>
+                    <p>
+                        The custom models only know the words in their vocabulary.
+                        Anything else is read as &lt;UNK&gt;. The workspace marks
+                        these words so you can see when it happens.
+                    </p>
+                </div>
+
+                <div>
+                    <h3>Short inputs</h3>
+                    <p>
+                        If you write fewer words than the model's window, the
+                        remaining slots are padding. Predictions are usually
+                        steadier once the window is full.
+                    </p>
                 </div>
 
             </div>

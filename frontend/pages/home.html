@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ContextAI | Context-aware next-word prediction</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/extras.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="logo">Context<span>AI</span></a>
+
+        <div class="nav-links">
+            <a href="/" class="active-link">Home</a>
+            <a href="/workspace">Workspace</a>
+            <a href="/comparison">Model Lab</a>
+            <a href="/explanation">How It Works</a>
+        </div>
+
+        <a href="/workspace" class="nav-button">Try it</a>
+    </nav>
+
+    <main>
+
+        <section class="home-hero">
+
+            <div>
+                <h1>What comes after “the future of artificial intelligence is”?</h1>
+
+                <p class="lead">
+                    ContextAI predicts the next word from the words before it.
+                    It runs an LSTM and a Transformer built for this project next
+                    to pretrained GPT-2 and DistilGPT-2, so you can see how each
+                    one reads the same sentence and how confident it is.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="/workspace" class="primary-button">Open the workspace</a>
+                    <a href="/comparison" class="secondary-button">See the results</a>
+                </div>
+            </div>
+
+            <div class="live-demo">
+
+                <label for="demoInput">Edit the sentence. This is the live LSTM, not a mock-up.</label>
+
+                <textarea id="demoInput" spellcheck="false">The future of artificial intelligence is</textarea>
+
+                <div id="demoList" class="suggestion-list" aria-live="polite">
+                    <div class="empty-state">Loading predictions…</div>
+                </div>
+
+                <p class="live-demo-foot" id="demoFoot">
+                    Top-1 accuracy is modest for this task because many words can
+                    follow any context, so the Model Lab reports perplexity and
+                    top-k accuracy instead of a single right answer.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="results-strip">
+
+            <h2>Results, with the fine print</h2>
+
+            <p id="resultsLead">Loading evaluation results…</p>
+
+            <div class="table-wrapper">
+                <table class="lab-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th class="num">Perplexity</th>
+                            <th class="num">Top-5 accuracy</th>
+                            <th>Predicts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+
+            <p class="table-note">
+                These are not a ranking: the models use different vocabularies
+                and were scored differently. The Model Lab explains how.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>ContextAI · Context-Aware Next-Word Prediction</footer>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/home.js"></script>
+
+</body>
+</html>

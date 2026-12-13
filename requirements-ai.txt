@@ -1,0 +1,5 @@
+# Optional: enables the GPT-2 and DistilGPT-2 options (large download)
+-r requirements.txt
+transformers>=4.40.0,<5.0.0
+torch>=2.2.0
+accelerate>=0.30.0
